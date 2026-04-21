@@ -1,17 +1,17 @@
-# Part 3 — Prompt Preparation Document
+# Part 3 - Prompt Preparation Document
 
 > **Integrity Declaration.** I declare that all written content in this
 > assessment is my own work, created without the use of AI language models
 > or automated writing tools. All technical analysis and documentation
 > reflects my personal understanding and has been written in my own words.
 
-**PR chosen:** [beets PR #3877 — *Web readonly*](https://github.com/beetbox/beets/pull/3877)
+**PR chosen:** [beets PR #3877 - *Web readonly*](https://github.com/beetbox/beets/pull/3877)
 
 > I picked #3877 over #4199 because the web-readonly feature is
 > conceptually straightforward (a Flask guard clause + config plumbing),
-> yet has enough moving parts — backwards-incompatible defaults, the
+> yet has enough moving parts - backwards-incompatible defaults, the
 > beets-config-to-Flask-config bridge, the test matrix of
-> readonly × HTTP-method — that writing a solid prompt requires careful
+> readonly �- HTTP-method - that writing a solid prompt requires careful
 > specification. The duplicate-keys PR (#4199) touches deeper internals
 > (importer pipeline, dbcore query construction, computed fields) and
 > would need a much longer context block to specify well; the web PR sits
@@ -34,8 +34,8 @@ subclass `BeetsPlugin` and live under the `beetsplug/` directory. They
 can register CLI subcommands, event listeners, custom query types and web
 endpoints. One such plugin is the **web plugin** (`beetsplug/web.py`),
 which starts a small Flask server on the user's machine and exposes a
-REST API over the library. External clients — mobile apps, media servers,
-browser UIs — can query items and albums, modify tags (`PATCH`) and
+REST API over the library. External clients - mobile apps, media servers,
+browser UIs - can query items and albums, modify tags (`PATCH`) and
 delete entries (`DELETE`) over HTTP.
 
 The web plugin's configuration lives under the `web:` section of
@@ -53,7 +53,7 @@ endpoints and corrupt or delete the library.
 ## 3.1.2 Pull Request Description
 
 Before this PR, the web plugin accepted every valid HTTP request it
-received — `GET`, `PATCH` and `DELETE` — with no access control at all.
+received - `GET`, `PATCH` and `DELETE` - with no access control at all.
 A user enabling the web plugin to browse their library from a phone was
 also unwittingly exposing write and delete endpoints to the entire
 network. Issue #3870 proposed a simple fix: add a `readonly`
@@ -95,21 +95,21 @@ Implementation-wise, the PR:
   Responses must be 200 (or 204) on success, and the database must
   reflect the change (e.g. a deleted item must no longer appear in
   subsequent GET queries).
-- ✓ **Item DELETE — readonly off.** `DELETE /item/<id>` must remove the
+- ✓ **Item DELETE - readonly off.** `DELETE /item/<id>` must remove the
   item from the database and return a success status.
-- ✓ **Item DELETE — readonly on.** `DELETE /item/<id>` must return 405
+- ✓ **Item DELETE - readonly on.** `DELETE /item/<id>` must return 405
   and the item must remain in the database.
-- ✓ **Album DELETE — readonly off.** `DELETE /album/<id>` must remove
+- ✓ **Album DELETE - readonly off.** `DELETE /album/<id>` must remove
   the album and its items, returning a success status.
-- ✓ **Album DELETE — readonly on.** `DELETE /album/<id>` must return 405
+- ✓ **Album DELETE - readonly on.** `DELETE /album/<id>` must return 405
   and the album must remain intact.
-- ✓ **Item PATCH — readonly off.** `PATCH /item/<id>` with a JSON body
+- ✓ **Item PATCH - readonly off.** `PATCH /item/<id>` with a JSON body
   must update the specified fields in the database.
-- ✓ **Item PATCH — readonly on.** `PATCH /item/<id>` must return 405
+- ✓ **Item PATCH - readonly on.** `PATCH /item/<id>` must return 405
   and the item must not be modified.
-- ✓ **Album PATCH — readonly off.** `PATCH /album/<id>` with a JSON
+- ✓ **Album PATCH - readonly off.** `PATCH /album/<id>` with a JSON
   body must update the specified fields.
-- ✓ **Album PATCH — readonly on.** `PATCH /album/<id>` must return 405
+- ✓ **Album PATCH - readonly on.** `PATCH /album/<id>` must return 405
   and the album must remain unchanged.
 - ✓ **GET operations unaffected.** All GET endpoints (`/item/`, `/item/<id>`,
   `/album/`, `/album/<id>`, `/item/<id>/file`, etc.) must behave
@@ -145,7 +145,7 @@ Implementation-wise, the PR:
 
 4. **CORS / pre-flight OPTIONS requests.** If a browser-based client
    issues an `OPTIONS` pre-flight request, the readonly guard must not
-   block it — `OPTIONS` is a read operation. The current implementation
+   block it - `OPTIONS` is a read operation. The current implementation
    only guards `DELETE` and `PATCH`, so this should be fine, but the
    prompt should call it out for verification.
 
@@ -179,7 +179,7 @@ Below is the prompt I would provide to implement this PR from scratch.
 > **Context.** `beets` is a Python CLI tool that manages a music library
 > backed by SQLite. The `web` plugin (`beetsplug/web.py`) exposes a REST
 > API via Flask. Currently it defines `GET`, `PATCH` and `DELETE`
-> endpoints for items and albums. There is no access control — any HTTP
+> endpoints for items and albums. There is no access control - any HTTP
 > client on the network can modify or delete data. The plugin reads its
 > config from `beets.config['web']` (powered by the `confuse` library).
 > The Flask app object is created inside the plugin and served with the
@@ -202,7 +202,7 @@ Below is the prompt I would provide to implement this PR from scratch.
 >    Do **not** block `GET` or `OPTIONS` requests.
 >
 > 4. Ensure that if the user's `config.yaml` has no `readonly` key at
->    all, the default (`True`) is used — i.e. safe-by-default.
+>    all, the default (`True`) is used - i.e. safe-by-default.
 >
 > 5. Add tests to `test/test_web.py` covering the full matrix:
 >    - DELETE item with readonly on → 405, item still in DB
@@ -250,7 +250,7 @@ Below is the prompt I would provide to implement this PR from scratch.
 >
 > **Style requirements.** Match the existing `beetsplug/web.py` style:
 > PEP-8, Flask idioms, `self._log` instead of `print()`. The plugin
-> already uses `flask.abort()` for error responses in other places —
+> already uses `flask.abort()` for error responses in other places -
 > follow that pattern.
 >
 > When you are done, produce a brief summary listing the files changed,

@@ -1,4 +1,4 @@
-# Part 4 — Technical Communication
+# Part 4 - Technical Communication
 
 > **Integrity Declaration.** I declare that all written content in this
 > assessment is my own work, created without the use of AI language models
@@ -21,7 +21,7 @@ enough to produce a non-trivial prompt with real acceptance criteria and
 genuine edge cases.
 
 What made it click for me specifically is that the PR lives entirely
-inside the **web plugin** and its test file — it does not fan out into
+inside the **web plugin** and its test file - it does not fan out into
 the importer, the autotagger, or the dbcore query system, all of which I
 would need deeper familiarity with to write about honestly. It also
 maps neatly onto patterns I already know well from my own work: Flask
@@ -34,8 +34,8 @@ endpoint).
 
 I deliberately passed on some of the more technically ambitious PRs.
 **#4199 (configurable duplicate keys)** was my close second choice, but
-it touches the **importer pipeline** — one of the most complex and
-stateful parts of beets — and involves subtle questions about computed
+it touches the **importer pipeline** - one of the most complex and
+stateful parts of beets - and involves subtle questions about computed
 fields, temporary model instances, and `None`-valued metadata that I did
 not feel I could specify precisely enough in a prompt without risking
 under-specification. I could *read* and *understand* that PR, but
@@ -53,7 +53,7 @@ The challenges I anticipate for #3877 are mostly around the **edges**:
    the flag was always stuck at True regardless of what the user wrote in
    `config.yaml`. I would mitigate this by writing an integration test
    that explicitly sets `readonly: no` in a temporary config file and
-   verifies that a PATCH request succeeds — not just a unit test that
+   verifies that a PATCH request succeeds - not just a unit test that
    manipulates `app.config` directly.
 
 2. **Test ordering.** Flask's `app.config` is global, so mutating it in
@@ -65,7 +65,7 @@ The challenges I anticipate for #3877 are mostly around the **edges**:
 3. **Future extensibility.** The current implementation guards only
    PATCH and DELETE, but if someone later adds a POST endpoint (e.g.
    for creating items), they need to remember to add the same guard.
-   There is no enforcement mechanism — no middleware, no decorator —
+   There is no enforcement mechanism - no middleware, no decorator -
    just convention. I would note this as a follow-up candidate in the
    PR description and consider adding a `@readonly_guard` decorator to
    make the pattern self-documenting.

@@ -1,4 +1,4 @@
-# Part 2 — Pull Request Analysis
+# Part 2 - Pull Request Analysis
 
 > **Integrity Declaration.** I declare that all written content in this
 > assessment is my own work, created without the use of AI language models
@@ -12,12 +12,12 @@ all ten PRs listed for the repository, I settled on the following two
 because I felt confident I could trace every code change to the user-visible
 behaviour it produces:
 
-1. **PR #3877 — *Web readonly*** ([link](https://github.com/beetbox/beets/pull/3877))
-2. **PR #4199 — *Configurable duplicate keys*** ([link](https://github.com/beetbox/beets/pull/4199))
+1. **PR #3877: *Web readonly*** ([link](https://github.com/beetbox/beets/pull/3877))
+2. **PR #4199: *Configurable duplicate keys*** ([link](https://github.com/beetbox/beets/pull/4199))
 
 ---
 
-## PR #3877 — Web readonly
+## PR #3877: Web readonly
 
 - **Author:** @GrahamCobb
 - **Status:** Merged Mar 12, 2021 by @sampsyo
@@ -29,8 +29,8 @@ behaviour it produces:
 
 The beets `web` plugin exposes a REST API (built on Flask) that lets
 external clients query, modify and delete items in the user's music
-library over HTTP. Before this PR, every endpoint — `GET`, `PATCH` and
-`DELETE` — was wide open once the server started. Issue #3870 pointed
+library over HTTP. Before this PR, every endpoint (`GET`, `PATCH` and
+`DELETE`) was wide open once the server started. Issue #3870 pointed
 out that this is a security concern: anyone on the local network could
 destroy data through a stray `DELETE` call.
 
@@ -45,25 +45,25 @@ a safer default for free.
 
 ### Technical Changes
 
-- **`beetsplug/web.py`** — The Flask app now checks
+- **`beetsplug/web.py`**: The Flask app now checks
   `app.config['READONLY']` at the top of every `PATCH` and `DELETE`
   handler. If the flag is truthy, it returns a `405` response early.
   The plugin's `__init__` reads `self.config['readonly'].get(bool)` from
   beets' config system and propagates it into Flask via
   `app.config['READONLY']`.
 
-- **`test/test_web.py`** — New test methods exercise the matrix of
-  (readonly=true, readonly=false) × (DELETE item, DELETE album, PATCH
+- **`test/test_web.py`**: New test methods exercise the matrix of
+  (readonly=true, readonly=false) x (DELETE item, DELETE album, PATCH
   item, PATCH album). Each test verifies both the HTTP status code and
   the state of the database after the call (e.g. deleting with readonly
   off actually removes the row; deleting with readonly on leaves it
   intact).
 
-- **`docs/plugins/web.rst`** — Documents the new `readonly` option,
+- **`docs/plugins/web.rst`**: Documents the new `readonly` option,
   including its default value and the fact that this is a breaking change
   for users who previously relied on write endpoints.
 
-- **`docs/changelog.rst`** — Changelog entry under the relevant release
+- **`docs/changelog.rst`**: Changelog entry under the relevant release
   section, crediting @GrahamCobb and linking to issue #3870.
 
 ### Implementation Approach
@@ -95,12 +95,12 @@ users who send `PATCH` or `DELETE` requests to the web plugin will
 suddenly get 405 responses after upgrading. The maintainers discussed
 this in issue #3870 and decided the security improvement outweighed the
 inconvenience, since the fix is a single config line. Beyond that, the
-change is isolated to the web plugin — it touches no core beets code, no
+change is isolated to the web plugin. It touches no core beets code, no
 database schema, no importer logic, and no other plugins.
 
 ---
 
-## PR #4199 — Configurable duplicate keys
+## PR #4199: Configurable duplicate keys
 
 - **Author:** @jcassette (with follow-up commits by @sampsyo)
 - **Status:** Merged Aug 21, 2022 by @sampsyo
@@ -111,7 +111,7 @@ database schema, no importer logic, and no other plugins.
 ### PR Summary
 
 When beets imports new music, it checks whether the library already
-contains a duplicate — historically, an album was considered a duplicate
+contains a duplicate. Historically, an album was considered a duplicate
 if `albumartist` and `album` matched. This was too rigid: if you collect
 vinyl rips alongside CD rips of the same album, the importer would flag
 them as duplicates even though they are different *releases* you want to
@@ -136,19 +136,19 @@ album will no longer collide.
 
 ### Technical Changes
 
-- **`beets/importer.py`** — The `ImportTask.find_duplicates` and
+- **`beets/importer.py`**: The `ImportTask.find_duplicates` and
   `SingletonImportTask.find_duplicates` methods now read
   `config['import']['duplicate_keys']` and pass the list of field names
   to a new query-construction utility rather than hard-coding
   `albumartist` + `album`.
 
-- **`beets/dbcore/db.py`** — A new `Model.attribute_query` class method
+- **`beets/dbcore/db.py`**: A new `Model.attribute_query` class method
   (added by @sampsyo during review clean-up) constructs a
   `dbcore.AndQuery` from a dict of `{field: value}` pairs. This is a
   general-purpose utility that the importer now uses but that could serve
   any part of the codebase.
 
-- **`beets/library.py`** — Temporary `Album` and `Item` instances are
+- **`beets/library.py`**: Temporary `Album` and `Item` instances are
   created from `chosen_info` so that computed (inline) fields are
   available for the query. This was a deliberate design decision
   discussed at length in the PR comments: inline fields like
@@ -156,13 +156,13 @@ album will no longer collide.
   get their values is to construct a model object and let the computed-
   field machinery run.
 
-- **`test/test_importer.py`** — New test cases cover the happy paths
+- **`test/test_importer.py`**: New test cases cover the happy paths
   (duplicate detected when keys match, not detected when an extra key
   differs) for both albums and singletons. Edge cases like `None`-valued
   fields (e.g. a release with no `year` on MusicBrainz) are discussed in
   the PR thread, though not all are covered by tests.
 
-- **`docs/reference/config.rst`** and **`docs/changelog.rst`** —
+- **`docs/reference/config.rst`** and **`docs/changelog.rst`**:
   Document the new option with examples.
 
 ### Implementation Approach
@@ -173,14 +173,14 @@ tuple and passed it to a hard-coded `MatchQuery`. The PR replaces this
 with a configurable list of field names: for each name in
 `duplicate_keys`, it looks up the value from the import candidate (or
 from a temporary model object for computed fields), then builds an
-`AndQuery` of `MatchQuery` objects — one per field. The result is passed
+`AndQuery` of `MatchQuery` objects, one per field. The result is passed
 to `lib.albums(query)` or `lib.items(query)`.
 
 The PR went through several review iterations. Key evolution points:
 
 1. **Why create temporary model instances?** @sampsyo asked this twice.
    The answer is that inline/computed fields (defined via the `inline`
-   plugin) are not present in the raw `chosen_info` dict — they only
+   plugin) are not present in the raw `chosen_info` dict. They only
    materialise when you instantiate an actual `Album` or `Item` object.
    Without the temporary object, users who added an inline field to
    `duplicate_keys` would get silent `None` values and broken matching.
@@ -190,7 +190,7 @@ The PR went through several review iterations. Key evolution points:
    `dbcore.Model` rather than be duplicated in both `Album` and `Item`.
    He refactored this himself in the last batch of commits.
 
-3. **Renaming `single` → `item`.** The initial config used `single` as
+3. **Renaming `single` to `item`.** The initial config used `single` as
    the sub-key name, but beets' docs and UI consistently say "item" for
    non-album tracks, so @sampsyo renamed it for consistency.
 
@@ -198,7 +198,7 @@ The PR went through several review iterations. Key evolution points:
 
 This PR modifies the **importer pipeline**, which is one of the most
 critical paths in beets. The risk is mitigated by the fact that the new
-behaviour is additive — the default `duplicate_keys` replicate the old
+behaviour is additive: the default `duplicate_keys` replicate the old
 hard-coded fields, so existing configs behave identically unless the user
 opts in.
 
@@ -207,7 +207,7 @@ field has a `None` value (e.g. `year` on a release that MusicBrainz
 does not have a date for), the `MatchQuery` for that field will not match
 any row, and the importer will silently import duplicates without
 warning. A community user (@allesmi) reported exactly this scenario.
-This is a known limitation rather than a bug — the same behaviour existed
+This is a known limitation rather than a bug. The same behaviour existed
 with the old hard-coded logic for `albumartist` and `album`, but it
 becomes more visible now that users are encouraged to add fields like
 `year`.
@@ -221,12 +221,12 @@ yet are each self-contained enough to understand without reading the
 entire codebase.
 
 **PR #3877** is a textbook access-control addition to a web-facing
-plugin — a Flask guard clause, a config flag, and thorough tests. It
+plugin: a Flask guard clause, a config flag, and thorough tests. It
 shows how beets' config system bridges into Flask, and how to handle a
 backwards-incompatible default change responsibly.
 
 **PR #4199** digs into the **importer pipeline** and the `dbcore` query
-construction layer — the beating heart of beets. It is substantially
+construction layer, the beating heart of beets. It is substantially
 more complex (11 commits, multiple review rounds, edge cases around
 computed fields and `None` values), but the discussion thread is one of
 the clearest I have read in the project. Studying how @sampsyo refined
